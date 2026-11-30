@@ -30,6 +30,7 @@ import os
 import re
 import shutil
 import subprocess
+import unicodedata
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -66,8 +67,27 @@ class Beat:
     delay: float = 0.0
 
 
-def sfx_offset(offset, dur):
-    """Seconds into a scene for an sfx offset: a Beat, seconds from the start, or negative from the end."""
+@dataclass(frozen=True)
+class Cue:
+    """When the voiceover says `word` (its nth time) plus a delay; `fallback` of the scene without one."""
+    word: str
+    delay: float = 0.0
+    nth: int = 0
+    fallback: float = 0.5
+
+
+def plain_word(text):
+    """A word without accents, case or punctuation, to match the voiceover's words (remotion/reel.tsx does the same)."""
+    bare = unicodedata.normalize("NFD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", bare.lower())
+
+
+def sfx_offset(offset, dur, words=()):
+    """Seconds into a scene for an sfx offset: a Cue, a Beat, seconds from the start, or negative from the end."""
+    if isinstance(offset, Cue):
+        said = [t for word, t in words if plain_word(word) == plain_word(offset.word)]
+        at = said[offset.nth] if offset.nth < len(said) else offset.fallback * dur
+        return at + offset.delay
     if isinstance(offset, Beat):
         return offset.fraction * dur + offset.delay
     if offset < 0:  # counted back from the scene's end
@@ -667,7 +687,7 @@ def build_audio_segs(S):
             sfxp = SFX / f"{name}.wav"
             if not sfxp.exists():
                 continue
-            off = sfx_offset(off, dur)
+            off = sfx_offset(off, dur, s.get("_words", []))
             if name == "sadwomp" and s.get("_lastseg"):  # land the sting on "Boo."
                 off = LEAD + s["_lastseg"] + 0.05
             inputs += ["-i", str(sfxp)]

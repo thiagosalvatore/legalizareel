@@ -70,3 +70,11 @@ def test_chunk_words_are_timed_from_the_start_of_the_chunk():
 
     assert [w for w, _ in words] == ["mundo", "Pagou?"]
     assert [round(t, 2) for _, t in words] == [0.1, 1.7]
+
+
+def test_sfx_lands_on_the_word_the_voiceover_says():
+    words = [("Seu", 0.1), ("cliente", 0.4), ("pagou?", 0.9), ("Pagou", 2.0)]
+
+    assert engine.sfx_offset(engine.Cue("pagou", delay=-0.05), 6.0, words) == 0.85
+    assert engine.sfx_offset(engine.Cue("pagou", nth=1), 6.0, words) == 2.0
+    assert engine.sfx_offset(engine.Cue("Receita", fallback=0.5), 6.0, words) == 3.0

@@ -256,7 +256,9 @@ Load the `suno-song` skill for the whole workflow (lyrics, styles, generation, s
 
 ## Sound effects
 
-A scene's `sfx=[(name, offset)]` plays a sound at `offset` into the scene. Every sound goes on something that happens on screen: a click, a dialog, a number landing. Never place a sound at a time that only sounds nice. There are three kinds of offset:
+A scene's `sfx=[(name, offset)]` plays a sound at `offset` into the scene. Every sound goes on something that happens on screen: a click, a dialog, a number landing. Never place a sound at a time that only sounds nice. There are four kinds of offset:
+
+- **`Cue(word, delay)`**, when the voiceover says that word (`nth=1` for its second time). A Remotion scene times the same hit with `useCue()`, so the sound and the picture name the same word.
 
 - **Seconds** from the scene's start, for fixed-time entrances. Example: `("whoosh", 0.2)` when a `.screen` starts to rise.
 - **`Beat(fraction, delay)`**, for anything the scene's GSAP timeline places at a fraction of `dur`. Examples: `Beat(0.2, 1.6)` when a counter that starts at `0.2 * dur` and runs for 1.6 s lands; `Beat(0.55, 0.1)` when an element that enters at `0.55 * dur` shows up. Use the same fractions as the scene's script.
