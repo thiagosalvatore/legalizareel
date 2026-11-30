@@ -62,15 +62,26 @@ const BLOCKS = [
   [40, 690, 220, 180], [290, 690, 300, 180], [620, 690, 200, 180], [850, 690, 190, 180],
 ];
 
-export const MapCanvas: React.FC<Box & { width: number; height: number }> = ({ width, height, className, style, children }) => (
+export const MapCanvas: React.FC<Box & { width: number; height: number; view?: string; overlay?: React.ReactNode }> = ({
+  width,
+  height,
+  view,
+  overlay,
+  className,
+  style,
+  children,
+}) => (
   <div className={`rm-map ${className ?? ""}`} style={{ width, height, ...style }}>
-    <svg viewBox="0 0 1080 900" preserveAspectRatio="xMidYMid slice" className="rm-map-art">
-      {BLOCKS.map(([x, y, w, h]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx={18} fill="var(--white)" opacity={0.8} />
-      ))}
-      <path d="M-20 470 C 220 420, 360 560, 560 520 S 900 420, 1100 470" fill="none" stroke="var(--mint-2)" strokeWidth={34} strokeLinecap="round" />
-    </svg>
-    {children}
+    <div className="rm-map-layer" style={{ transform: view }}>
+      <svg viewBox="0 0 1080 900" preserveAspectRatio="xMidYMid slice" className="rm-map-art">
+        {BLOCKS.map(([x, y, w, h]) => (
+          <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx={18} fill="var(--white)" opacity={0.8} />
+        ))}
+        <path d="M-20 470 C 220 420, 360 560, 560 520 S 900 420, 1100 470" fill="none" stroke="var(--mint-2)" strokeWidth={34} strokeLinecap="round" />
+      </svg>
+      {children}
+    </div>
+    {overlay}
   </div>
 );
 

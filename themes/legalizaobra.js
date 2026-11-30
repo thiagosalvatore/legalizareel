@@ -58,24 +58,6 @@ window.brand = {
     tl.fromTo(el, { scaleY: 0 }, { scaleY: 1, duration, ease: "power2.out" }, at);
   },
 
-  focus(screen, [left, top, width], clipWidth = 1080) {
-    const pixelsPerUnit = document.querySelector(screen).clientWidth / width;
-    return { scale: clipWidth / width, x: -left * pixelsPerUnit, y: -top * pixelsPerUnit };
-  },
-
-  reframe(tl, screen, regions, cutsAt = [], clipWidth = 1080) {
-    const video = `${screen} video`;
-    regions.forEach((region, i) => {
-      const at = i === 0 ? 0 : cutsAt[i - 1];
-      tl.set(video, window.brand.focus(screen, region, clipWidth), at);
-      if (i > 0) tl.fromTo(screen, { scale: 1.04 }, { scale: 1, duration: 0.25, ease: "power2.out" }, at);
-    });
-  },
-
-  pan(tl, screen, region, at, duration, clipWidth = 1080) {
-    tl.to(`${screen} video`, { ...window.brand.focus(screen, region, clipWidth), duration, ease: "power2.inOut" }, at);
-  },
-
   camera(tl, scene, zoom, dur) {
     if (!zoom || zoom === 1) return;
     const stage = document.querySelector(`[data-composition-id="${scene}"] .stage`);

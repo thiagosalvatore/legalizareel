@@ -78,3 +78,11 @@ def test_sfx_lands_on_the_word_the_voiceover_says():
     assert engine.sfx_offset(engine.Cue("pagou", delay=-0.05), 6.0, words) == 0.85
     assert engine.sfx_offset(engine.Cue("pagou", nth=1), 6.0, words) == 2.0
     assert engine.sfx_offset(engine.Cue("Receita", fallback=0.5), 6.0, words) == 3.0
+
+
+def test_rm_props_hand_scene_vars_to_the_scene(tmp_path):
+    scenes = [{"kind": "scene", "id": "cta", "dur": 4.0, "vars": {"featuresAt": [0.9, 1.15]}}]
+
+    props = engine.write_rm_props(scenes, tmp_path, 4.0, {}, size=engine.VERTICAL)
+
+    assert props["scenes"][0]["vars"] == {"featuresAt": [0.9, 1.15]}

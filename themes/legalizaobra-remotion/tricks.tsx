@@ -170,15 +170,17 @@ export const Focus: React.FC<Wrap & { at: number; until?: number }> = ({ at, unt
   return <Moved {...rest} opacity={mix(1, 0.35, p)} transform={`scale(${mix(1, 0.96, p)})`} />;
 };
 
-export const Camera: React.FC<Wrap & { moves: { at: number; x: number; y: number; scale: number; duration?: number }[] }> = ({
-  moves,
-  ...rest
-}) => {
-  const t = useTime();
+export type CameraMove = { at: number; x: number; y: number; scale: number; duration?: number };
+
+export const cameraView = (t: number, moves: CameraMove[]) => {
   let view = { x: 0, y: 0, scale: 1 };
   for (const move of moves) {
     const p = ramp(t, move.at, move.at + (move.duration ?? 0.8), ease.expoInOut);
     view = { x: mix(view.x, move.x, p), y: mix(view.y, move.y, p), scale: mix(view.scale, move.scale, p) };
   }
-  return <Moved {...rest} transform={`scale(${view.scale}) translate(${view.x}px, ${view.y}px)`} />;
+  return `scale(${view.scale}) translate(${view.x}px, ${view.y}px)`;
 };
+
+export const Camera: React.FC<Wrap & { moves: CameraMove[] }> = ({ moves, style, ...rest }) => (
+  <Moved {...rest} style={{ transformOrigin: "0 0", ...style }} transform={cameraView(useTime(), moves)} />
+);

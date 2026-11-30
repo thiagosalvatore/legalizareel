@@ -41,12 +41,12 @@ def _encode(source: Path, target: Path, video_filter: list[str]) -> None:
     )
 
 
-def _transcode(source: Path, target: Path, width: int) -> None:
-    _encode(source, target, ["-vf", f"scale={width}:-2"])
+def _transcode(source: Path, target: Path) -> None:
+    _encode(source, target, ["-vf", f"scale={CLIP_WIDTH}:-2"])
 
 
-def ensure(names: list[str], width: int = CLIP_WIDTH) -> None:
-    """Make every named clip available as assets/app/<name>.mp4 at the given width, refreshing stale copies."""
+def ensure(names: list[str]) -> None:
+    """Make every named clip available as assets/app/<name>.mp4, refreshing stale copies."""
     APP_ASSETS.mkdir(parents=True, exist_ok=True)
     for name in names:
         source = RECORDINGS / f"{name}.mp4"
@@ -55,7 +55,7 @@ def ensure(names: list[str], width: int = CLIP_WIDTH) -> None:
             raise SystemExit(f"missing recording {source}\n" + RECORD_HELP.format(prefix=name.split("-")[0]))
         if _is_stale(source, target):
             print(f"syncing {name}")
-            _transcode(source, target, width)
+            _transcode(source, target)
 
 
 def adopt(source: Path, name: str) -> None:

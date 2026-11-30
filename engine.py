@@ -870,6 +870,7 @@ def write_rm_props(S, project, total, theme_files, size, fps=FPS, audio=None):
                 "tin": s.get("transition", "fade") if s.get("blend") else "", "tinLen": s.get("blend", 0),
                 "tout": after.get("transition", "fade") if under else "", "toutLen": under,
                 "words": [[word, round(t, 3)] for word, t in s.get("_words", [])],
+                "vars": s.get("vars", {}),
             })
         start += s["dur"]
     for scene in scenes:
