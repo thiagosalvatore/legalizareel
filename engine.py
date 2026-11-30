@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Brand-agnostic video engine: HyperFrames scenes + narration + SFX -> mux.
+"""Brand-agnostic video engine: HyperFrames or Remotion scenes + narration + SFX -> mux.
 
 A video script builds a `Storyboard` (a list of scenes + flashes) and hands it to
 `build(...)`. The engine times the scenes, synthesizes narration (Kokoro neural TTS,
 edge-tts / `say` fallbacks, or one ElevenLabs voiceover take when the story passes
 `voiceover=`), generates the SFX + music bed, renders the scenes with HyperFrames and
-muxes the final mp4. It knows nothing about a brand: the look comes from the theme
+muxes the final mp4. Remotion scenes are the other path (`remotion=`). It knows nothing about a brand: the look comes from the theme
 files and the scene compositions a story passes in.
 
 Narration markers: "[[slnc N]]" inserts N ms of silence between spoken chunks. Each
@@ -15,6 +15,8 @@ punctuation and the placement of those pauses, never by splicing individual word
 Env toggles (read by build):
   SHORT       keep only `short_keep` scene ids, suffix output with -40s
   SKIP_RENDER reuse the last rendered video (use when only audio changed)
+  PREP        Remotion only: mix the soundtrack, write the props and print each scene's word
+              times and the studio command, without rendering
   SONG        path to a song with timed lyrics (Suno export): replaces narration + SFX,
               scenes are timed to the lyric lines, suffix output with -song
   LYRICS      print the paste-ready Suno lyrics sheet (scene `lyric`s) and exit, no render
@@ -26,7 +28,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import unicodedata
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -63,8 +67,27 @@ class Beat:
     delay: float = 0.0
 
 
-def sfx_offset(offset, dur):
-    """Seconds into a scene for an sfx offset: a Beat, seconds from the start, or negative from the end."""
+@dataclass(frozen=True)
+class Cue:
+    """When the voiceover says `word` (its nth time) plus a delay; `fallback` of the scene without one."""
+    word: str
+    delay: float = 0.0
+    nth: int = 0
+    fallback: float = 0.5
+
+
+def plain_word(text):
+    """A word without accents, case or punctuation, to match the voiceover's words (remotion/reel.tsx does the same)."""
+    bare = unicodedata.normalize("NFD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", bare.lower())
+
+
+def sfx_offset(offset, dur, words=()):
+    """Seconds into a scene for an sfx offset: a Cue, a Beat, seconds from the start, or negative from the end."""
+    if isinstance(offset, Cue):
+        said = [t for word, t in words if plain_word(word) == plain_word(offset.word)]
+        at = said[offset.nth] if offset.nth < len(said) else offset.fallback * dur
+        return at + offset.delay
     if isinstance(offset, Beat):
         return offset.fraction * dur + offset.delay
     if offset < 0:  # counted back from the scene's end
@@ -81,8 +104,9 @@ class Storyboard:
     flash(color, dur, sfx): a single-color cut between scenes.
     sound(name, source, start, end, fade_in, fade_out): a sound cut from a file (e.g. a
                  sung sting from a song), usable in sfx= like the generated ones.
-    HyperFrames only: scene(blend=N) cross-fades into the scene over its first N seconds
-                 instead of cutting.
+    scene(blend=N) brings the scene in over its first N seconds instead of cutting.
+                 HyperFrames cross-fades. On Remotion, transition= picks how: fade (default),
+                 push, zoom or whip.
     """
 
     def __init__(self):
@@ -340,8 +364,27 @@ def _synthesize(text, voiceover):
     return mp3, data["alignment"]
 
 
+def shift_through_cuts(t, cuts):
+    """Where second t of a recording lands once the (start, end) stretches in cuts are removed."""
+    removed = sum(min(t, end) - start for start, end in cuts if t > start)
+    return t - removed
+
+
+def chunk_words(text, starts, span, begin):
+    """The words between characters span=(a, b) of a take, timed from `begin`; audio tags are skipped."""
+    a, b = span
+    out = []
+    for match in re.finditer(r"\S+", text[a:b]):
+        word = match.group()
+        letters = [i for i, ch in enumerate(word) if ch.isalnum()]
+        if word.startswith("[") or not letters:
+            continue
+        out.append((word, starts[a + match.start() + letters[0]] - begin))
+    return out
+
+
 def _tighten(wav):
-    """Cap every pause in a wav at VO_MAX_PAUSE, keeping half of it on each side."""
+    """Cap every pause in a wav at VO_MAX_PAUSE and return the (start, end) stretches removed."""
     out = subprocess.run(["ffmpeg", "-i", str(wav), "-af", "silencedetect=noise=-38dB:d=0.3", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
     begins = [float(v) for v in re.findall(r"silence_start: ([\d.]+)", out)]
@@ -349,13 +392,15 @@ def _tighten(wav):
     if len(ends) < len(begins):  # the pause before the next scene runs to the end of the chunk
         ends.append(dur_of(wav))
     keep = VO_MAX_PAUSE / 2
-    cuts = [f"between(t,{b + keep:.3f},{e - keep:.3f})" for b, e in zip(begins, ends) if e - b > VO_MAX_PAUSE]
+    cuts = [(b + keep, e - keep) for b, e in zip(begins, ends) if e - b > VO_MAX_PAUSE]
     if not cuts:
-        return
+        return []
+    keep_expr = "+".join(f"between(t,{start:.3f},{end:.3f})" for start, end in cuts)
     tight = wav.with_name(f"_tight_{wav.name}")
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af",
-         f"aselect='not({'+'.join(cuts)})',asetpts=N/SR/TB", "-c:a", "pcm_s16le", str(tight)])
+         f"aselect='not({keep_expr})',asetpts=N/SR/TB", "-c:a", "pcm_s16le", str(tight)])
     tight.replace(wav)
+    return cuts
 
 
 def voiceover_durations(S, voiceover):
@@ -374,7 +419,8 @@ def voiceover_durations(S, voiceover):
     else:
         mp3, alignment, spans = take
     starts, ends = alignment["character_start_times_seconds"], alignment["character_end_times_seconds"]
-    words = _word_chars("".join(alignment["characters"]))  # every spoken character of the take
+    take_text = "".join(alignment["characters"])
+    words = _word_chars(take_text)  # every spoken character of the take
 
     def cut_before(i):
         """Just before the word at char i, but after the take's word before it."""
@@ -391,14 +437,16 @@ def voiceover_durations(S, voiceover):
             end = cut_before(after[0])  # the next scene picks up right here: share the cut
         else:  # the take says more here that the storyboard dropped: stop after a short breath
             end = min(ends[inside[-1]] + VO_MAX_PAUSE, starts[after[0]])
-        chunks[s["id"]] = (cut_before(inside[0]), end)
+        chunks[s["id"]] = (cut_before(inside[0]), end, (a, b))
     for s in S:
         if s["kind"] == "scene" and s["id"] in chunks:
-            begin, end = chunks[s["id"]]
+            begin, end, span = chunks[s["id"]]
             wav = AUDIO / f"{s['id']}.wav"
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ss", f"{begin:.3f}",
                  "-to", f"{end:.3f}", "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(wav)])
-            _tighten(wav)
+            cuts = _tighten(wav)
+            s["_words"] = [(word, shift_through_cuts(t, cuts))
+                           for word, t in chunk_words(take_text, starts, span, begin)]
             s["tts"] = dur_of(wav)
             s["_lead"] = 0.0  # the chunk already starts just before the first word
             target = max(s["min_dur"], s["tts"])
@@ -639,7 +687,7 @@ def build_audio_segs(S):
             sfxp = SFX / f"{name}.wav"
             if not sfxp.exists():
                 continue
-            off = sfx_offset(off, dur)
+            off = sfx_offset(off, dur, s.get("_words", []))
             if name == "sadwomp" and s.get("_lastseg"):  # land the sting on "Boo."
                 off = LEAD + s["_lastseg"] + 0.05
             inputs += ["-i", str(sfxp)]
@@ -800,6 +848,139 @@ def hf_poster(project, at):
     newest.replace(ROOT / "poster.png")
 
 
+# ----------------------------------------------------------------------------- 7c. Remotion scenes
+RM_TRANSITIONS = ("fade", "push", "zoom", "whip")
+RM_SOUNDTRACK = "soundtrack.wav"
+
+
+def write_rm_props(S, project, total, theme_files, size, fps=FPS, audio=None):
+    """Write reel.json, the timing of every scene and flash for remotion/reel.tsx, and return it."""
+    width, height = size
+    scenes, start = [], 0.0
+    for i, s in enumerate(S):
+        after = S[i + 1] if i + 1 < len(S) else {}
+        under = after.get("blend", 0)
+        if s["kind"] == "flash":
+            scenes.append({"kind": "flash", "start": round(start, 4), "dur": round(s["dur"], 4),
+                           "under": under, "color": s["color"]})
+        else:
+            scenes.append({
+                "kind": "scene", "id": s["id"], "start": round(start, 4), "dur": round(s["dur"], 4),
+                "under": under, "zoom": HF_ZOOM.get(s.get("effect"), 1),
+                "tin": s.get("transition", "fade") if s.get("blend") else "", "tinLen": s.get("blend", 0),
+                "tout": after.get("transition", "fade") if under else "", "toutLen": under,
+                "words": [[word, round(t, 3)] for word, t in s.get("_words", [])],
+            })
+        start += s["dur"]
+    for scene in scenes:
+        if scene.get("tin") and scene["tin"] not in RM_TRANSITIONS:
+            raise SystemExit(f"unknown transition {scene['tin']!r}, pick one of {RM_TRANSITIONS}")
+    props = {"fps": fps, "width": width, "height": height, "total": round(total, 4), "audio": audio,
+             "stylesheets": [name for name in theme_files if name.endswith(".css")], "scenes": scenes}
+    (project / "reel.json").write_text(json.dumps(props, indent=1, ensure_ascii=False), encoding="utf-8")
+    return props
+
+
+def stage_rm_public(project, theme_files, audio=False):
+    """Fill the reel's public dir with assets/, copies of the theme CSS and, for a preview, the soundtrack."""
+    public = project / "public"
+    public.mkdir(exist_ok=True)
+    link_into(public, "assets", ROOT / "assets")
+    for name, path in theme_files.items():
+        shutil.copyfile(path, public / name)
+    soundtrack = public / RM_SOUNDTRACK
+    soundtrack.unlink(missing_ok=True)
+    if audio:
+        shutil.copyfile(ROOT / "final_audio.wav", soundtrack)
+
+
+def run_remotion(project, command, *args):
+    """npx remotion <command> on the reel's Reel composition, with its props and public dir."""
+    subprocess.run(["npx", "--no-install", "remotion", command, str(project / "index.tsx"), "Reel", *args,
+                    f"--props={project / 'reel.json'}", f"--public-dir={project / 'public'}", "--log=error"],
+                   check=True, cwd=ROOT)
+
+
+def check_rm():
+    """Type-check the runtime, the theme and every reel: an error stops the build before rendering."""
+    if subprocess.run(["npx", "--no-install", "tsc", "--noEmit", "-p", "tsconfig.json"], cwd=ROOT).returncode:
+        raise SystemExit("tsc found errors (listed above), so nothing was rendered")
+
+
+def render_rm(S, project, theme_files, size):
+    """Type-check, then render the reel silently with Remotion; return the video path and its length."""
+    total = sum(s["dur"] for s in S)
+    stage_rm_public(project, theme_files)
+    write_rm_props(S, project, total, theme_files, size)
+    check_rm()
+    video = ROOT / "video_rm.mp4"
+    run_remotion(project, "render", str(video), "--muted", "--crf=22")
+    return video, total
+
+
+def rm_poster(project, at):
+    """Grab one frame of the rendered reel as poster.png."""
+    run_remotion(project, "still", str(ROOT / "poster.png"), f"--frame={round(at * FPS)}")
+
+
+def print_beats(S):
+    """Each scene's start and length, and when its voiceover says each word, for timing the scenes."""
+    start = 0.0
+    for s in S:
+        if s["kind"] == "scene":
+            print(f"## {s['id']}  start {start:.2f}  dur {s['dur']:.2f}")
+            print("   " + "  ".join(f"{word}@{t:.2f}" for word, t in s.get("_words", [])))
+        start += s["dur"]
+
+
+def soundtrack(S, total, song, sounds):
+    """Write final_audio.wav: the song, or the narration, SFX and music bed."""
+    if not song:
+        gen_sfx()
+        cut_sounds(sounds)
+        gen_music()
+        build_audio_segs(S)
+    mix_audio(S, total, song)
+
+
+def print_summary(S, out, total):
+    print(json.dumps({
+        "output": str(out),
+        "total_seconds": round(total, 2),
+        "scenes": [{"id": s.get("id", "flash"), "dur": round(s["dur"], 2),
+                    "tts": round(s.get("tts", 0), 2)} for s in S],
+    }, indent=2))
+
+
+def prep_rm(S, project, theme_files, song, sounds, size):
+    """PREP=1: mix the soundtrack, stage it with the props and print the word times, without rendering."""
+    total = sum(s["dur"] for s in S)
+    soundtrack(S, total, song, sounds)
+    stage_rm_public(project, theme_files, audio=True)
+    write_rm_props(S, project, total, theme_files, size, audio=RM_SOUNDTRACK)
+    print_beats(S)
+    rel = project.relative_to(ROOT)
+    print(f"preview: npx remotion studio {rel}/index.tsx --props={rel}/reel.json --public-dir={rel}/public")
+
+
+def build_rm(S, name, song, project, theme_files, poster_scene, sounds, size):
+    """Remotion path of build(): same timing and audio, visuals drawn by Remotion."""
+    video = ROOT / "video_rm.mp4"
+    skip = os.environ.get("SKIP_RENDER") and video.exists()
+    if skip:
+        total = sum(s["dur"] for s in S)
+        if abs(dur_of(video) - total) > 1 / FPS:
+            raise SystemExit("SKIP_RENDER: the scene timing changed since the last render, so render again")
+    else:
+        video, total = render_rm(S, project, theme_files, size)
+    soundtrack(S, total, song, sounds)
+    out = mux(video, name)
+    if poster_scene and not skip:
+        rm_poster(project, poster_time(S, poster_scene))
+    print_summary(S, out, total)
+    return out, total
+
+
 # ----------------------------------------------------------------------------- orchestration
 def poster_time(S, scene_id):
     """A moment late in the scene, when its elements have landed."""
@@ -825,26 +1006,16 @@ def build_hf(S, name, song, project, theme_files, poster_scene, sounds, size):
             raise SystemExit("SKIP_RENDER: the scene timing changed since the last render, so render again")
     else:
         video, total = render_hf(S, project, theme_files, size)
-    if not song:
-        gen_sfx()
-        cut_sounds(sounds)
-        gen_music()
-        build_audio_segs(S)
-    mix_audio(S, total, song)
+    soundtrack(S, total, song, sounds)
     out = mux(video, name)
     if poster_scene and not skip:
         hf_poster(project, poster_time(S, poster_scene))
-    print(json.dumps({
-        "output": str(out),
-        "total_seconds": round(total, 2),
-        "scenes": [{"id": s.get("id", "flash"), "dur": round(s["dur"], 2),
-                    "tts": round(s.get("tts", 0), 2)} for s in S],
-    }, indent=2))
+    print_summary(S, out, total)
     return out, total
 
 
-def build(sb, *, name, hyperframes, theme_files, poster_scene=None, short_keep=None, voiceover=None,
-          size=VERTICAL):
+def build(sb, *, name, theme_files, hyperframes=None, remotion=None, poster_scene=None, short_keep=None,
+          voiceover=None, size=VERTICAL):
     """Render a storyboard to <name>.mp4.
 
     voiceover: {"voice": id, "model": id, "settings": {...}} reads the narration as one
@@ -853,6 +1024,8 @@ def build(sb, *, name, hyperframes, theme_files, poster_scene=None, short_keep=N
     HyperFrames draws the visuals: theme_files ({"theme.css": path, ...}) are
     linked into the project and loaded by the root page, and poster_scene names the
     scene whose frame becomes poster.png.
+    remotion: a Remotion reel dir (index.tsx registers the reel's scene components), instead
+    of hyperframes. theme_files are copied into its public dir. PREP=1 stops before rendering.
     size: (width, height) in pixels; VERTICAL for Reels/TikTok/Shorts, WIDE for 16:9.
     """
     S = sb.scenes
@@ -873,4 +1046,9 @@ def build(sb, *, name, hyperframes, theme_files, poster_scene=None, short_keep=N
         voiceover_durations(S, voiceover)
     else:
         tts_and_durations(S)
+    if remotion and os.environ.get("PREP"):
+        prep_rm(S, Path(remotion), theme_files, song, sb.sounds, size)
+        return None, 0.0
+    if remotion:
+        return build_rm(S, name, song, Path(remotion), theme_files, poster_scene, sb.sounds, size)
     return build_hf(S, name, song, Path(hyperframes), theme_files, poster_scene, sb.sounds, size)

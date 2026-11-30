@@ -29,3 +29,7 @@ assets/app/
 
 # --- logs ---
 *.log
+
+# --- Remotion: per-reel generated props and public dir ---
+videos/**/*-remotion/public/
+videos/**/*-remotion/reel.json
