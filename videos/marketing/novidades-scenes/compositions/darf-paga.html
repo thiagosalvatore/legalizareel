@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"dur","type":"number","label":"Scene length (s)","default":3.9},{"id":"zoom","type":"number","label":"Camera push (1 = none)","default":1},{"id":"tipAt","type":"number","label":"Paid tooltip shows in the clip (s)","default":2.4}]'>
+  <body>
+    <template id="darf-paga-template">
+      <style>
+        #darf-paga-root { position: absolute; inset: 0; }
+        #darf-paga-head { position: absolute; top: 250px; left: 0; right: 0; z-index: 40; }
+        #darf-paga-screen { top: 520px; height: 1000px; }
+        #darf-paga-badge { position: absolute; top: 1420px; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 45; box-shadow: 0 20px 40px rgba(16, 44, 41, .2); }
+      </style>
+      <div id="darf-paga-root" data-composition-id="darf-paga" data-width="1080" data-height="1920">
+        <div class="stage surface">
+          <img class="logo" id="darf-paga-logo" src="assets/brand/logo.png" alt="Legaliza Obra" />
+          <div class="center" id="darf-paga-head">
+            <div class="big s80">Cada guia paga, <span class="hl">conferida</span></div>
+          </div>
+          <div class="screen" id="darf-paga-screen">
+            <video id="darf-paga-video" class="clip" src="assets/app/darf-paga-cut.mp4" data-start="0" data-media-start="0" muted playsinline></video>
+          </div>
+          <div class="badge" id="darf-paga-badge">✓ Consultada na Receita</div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          const { dur, zoom, tipAt } = window.__hyperframes.getVariables();
+          const tl = gsap.timeline({ paused: true });
+          const B = window.brand;
+          B.fadeIn(tl, "#darf-paga-logo");
+          B.upIn(tl, "#darf-paga-head", 0.1);
+          B.floatIn(tl, "#darf-paga-screen", 0.1);
+          B.reframe(tl, "#darf-paga-screen", [[85, 820, 1000]]);
+          B.pan(tl, "#darf-paga-screen", [520, 1080, 420], 0.9, 1.2);
+          B.popIn(tl, "#darf-paga-badge", tipAt + 0.15);
+          B.camera(tl, "darf-paga", zoom, dur);
+          window.__timelines["darf-paga"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

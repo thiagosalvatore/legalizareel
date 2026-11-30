@@ -20,7 +20,7 @@ Read [README.md](README.md) first for setup and the build commands.
 **Frame size:** `build(..., size=VERTICAL)` (1080×1920) is the default. `WIDE` is 1920×1080, for product intros (`marketing/assistente`); its scenes use `.stage.landscape` and `.screen.wide`. Design scenes for the vertical safe area: platform UI covers about the top 250 px and the bottom 400 px of a reel. Keep headlines and numbers between those.
 
 **App footage** comes from the frontend repo's `mock-backend/recording/` (Playwright, 1080×1920, fake cursor, mock data). README → App footage has the commands.
-- Frame a clip in `.screen` and animate the `<video>` (`x`, `y`, `scale`, origin at its top-left corner) to pan and zoom onto the moment that matters.
+- Frame a clip in `.screen` and animate the `<video>` (`x`, `y`, `scale`, origin at its top-left corner) to pan and zoom onto the moment that matters. `window.brand.reframe` and `pan` take the region of the clip to show and work out the transform (README → App footage).
 - Never animate `y` on a `.screen`'s children from a theme helper: it fights the video's own pan.
 - To skip a slow stretch of a recording, cut it with `app_clips.cut(...)` in the storyboard (README → App footage). Never put two `<video>`s with the same `src` in one scene: HyperFrames does not seek them separately.
 - If the recorder fails, fix the frontend's mock backend or recorder in a PR on the frontend repo. Do not work around it here.
