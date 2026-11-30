@@ -1,0 +1,45 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"dur","type":"number","label":"Scene length (s)","default":4.6},{"id":"zoom","type":"number","label":"Camera push (1 = none)","default":1},{"id":"chipsAt","type":"string","label":"Each feature pops (fractions)","default":"0.2,0.3,0.4,0.5"}]'>
+  <body>
+    <template id="cta-template">
+      <style>
+        #cta-root { position: absolute; inset: 0; }
+        #cta-card { padding: 32px 52px; border: 0; }
+        #cta-logo { display: block; width: 560px; }
+        #cta-features { display: flex; flex-direction: column; align-items: stretch; gap: 22px; width: 760px; }
+        #cta-features .pill { justify-content: flex-start; gap: 22px; text-align: left; white-space: nowrap; }
+        #cta-features .check { width: 52px; height: 52px; font-size: 30px; background: var(--mint-2); color: var(--teal); }
+        #cta-url { font-size: 48px; }
+      </style>
+      <div id="cta-root" data-composition-id="cta" data-width="1080" data-height="1920">
+        <div class="stage brand">
+          <div class="center">
+            <div class="card" id="cta-card"><img id="cta-logo" src="assets/brand/logo.png" alt="Legaliza Obra" /></div>
+            <div class="big s110" id="cta-line">Já disponível</div>
+            <div id="cta-features">
+              <div class="pill light cta-feature"><span class="check">✓</span>DARF paga, conferida</div>
+              <div class="pill light cta-feature"><span class="check">✓</span>Mapa de obras</div>
+              <div class="pill light cta-feature"><span class="check">✓</span>CRM</div>
+              <div class="pill light cta-feature"><span class="check">✓</span>Claude e Codex</div>
+            </div>
+            <div class="pill translucent" id="cta-url">legalizaobra.com</div>
+          </div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          const { dur, zoom, chipsAt } = window.__hyperframes.getVariables();
+          const tl = gsap.timeline({ paused: true });
+          const B = window.brand;
+          B.popIn(tl, "#cta-card", 0.05);
+          B.upIn(tl, "#cta-line", 0.2);
+          const features = document.querySelectorAll(".cta-feature");
+          String(chipsAt).split(",").map(Number).forEach((at, i) => B.popIn(tl, features[i], at * dur));
+          B.popIn(tl, "#cta-url", 0.7 * dur);
+          B.camera(tl, "cta", zoom, dur);
+          window.__timelines["cta"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

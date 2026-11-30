@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"dur","type":"number","label":"Scene length (s)","default":5.6},{"id":"zoom","type":"number","label":"Camera push (1 = none)","default":1},{"id":"cutsAt","type":"string","label":"Cuts in the clip (s)","default":"2.6"},{"id":"addAt","type":"number","label":"Adicionar clicked in the clip (s)","default":1.55},{"id":"economiaAt","type":"number","label":"Pan to the saving starts (s)","default":4.7}]'>
+  <body>
+    <template id="mapa-crm-template">
+      <style>
+        #mapa-crm-root { position: absolute; inset: 0; }
+        #mapa-crm-head { position: absolute; top: 250px; left: 0; right: 0; z-index: 40; }
+        #mapa-crm-screen { top: 520px; height: 1000px; }
+        #mapa-crm-added { position: absolute; top: 1420px; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 45; gap: 18px; font-size: 40px; box-shadow: 0 20px 40px rgba(16, 44, 41, .25); }
+        #mapa-crm-added .check { width: 52px; height: 52px; font-size: 30px; }
+      </style>
+      <div id="mapa-crm-root" data-composition-id="mapa-crm" data-width="1080" data-height="1920">
+        <div class="stage surface">
+          <img class="logo" id="mapa-crm-logo" src="assets/brand/logo.png" alt="Legaliza Obra" />
+          <div class="center" id="mapa-crm-head">
+            <div class="big s80">Do mapa <span class="hl">para o CRM</span></div>
+          </div>
+          <div class="screen" id="mapa-crm-screen">
+            <video id="mapa-crm-video" class="clip" src="assets/app/mapa-crm-cut.mp4" data-start="0" data-media-start="0" muted playsinline></video>
+          </div>
+          <div class="pill brand" id="mapa-crm-added"><span class="check">✓</span>Adicionado ao CRM</div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          const { dur, zoom, cutsAt, addAt, economiaAt } = window.__hyperframes.getVariables();
+          const tl = gsap.timeline({ paused: true });
+          const B = window.brand;
+          const [toClient] = String(cutsAt).split(",").map(Number);
+          B.fadeIn(tl, "#mapa-crm-logo");
+          B.upIn(tl, "#mapa-crm-head", 0.1);
+          B.floatIn(tl, "#mapa-crm-screen", 0.1);
+          B.reframe(tl, "#mapa-crm-screen", [[400, 640, 640], [40, 0, 1030]], [toClient]);
+          B.pan(tl, "#mapa-crm-screen", [560, 100, 500], economiaAt, 0.8);
+          B.popIn(tl, "#mapa-crm-added", addAt + 0.35);
+          B.camera(tl, "mapa-crm", zoom, dur);
+          window.__timelines["mapa-crm"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

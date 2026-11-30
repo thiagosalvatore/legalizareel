@@ -1,0 +1,44 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"dur","type":"number","label":"Scene length (s)","default":8.6},{"id":"zoom","type":"number","label":"Camera push (1 = none)","default":1},{"id":"cutsAt","type":"string","label":"Cuts in the clip (s)","default":"3.4,5.9"}]'>
+  <body>
+    <template id="crm-template">
+      <style>
+        #crm-root { position: absolute; inset: 0; }
+        #crm-head { position: absolute; top: 250px; left: 0; right: 0; z-index: 40; }
+        #crm-screen { top: 520px; height: 1000px; }
+        .crm-badge { position: absolute; top: 1420px; left: 0; right: 0; margin: 0 auto; width: fit-content; z-index: 45; box-shadow: 0 20px 40px rgba(16, 44, 41, .2); }
+      </style>
+      <div id="crm-root" data-composition-id="crm" data-width="1080" data-height="1920">
+        <div class="stage surface">
+          <img class="logo" id="crm-logo" src="assets/brand/logo.png" alt="Legaliza Obra" />
+          <div class="center" id="crm-head">
+            <div class="big s80">Do prospect <span class="hl">ao fechamento</span></div>
+          </div>
+          <div class="screen" id="crm-screen">
+            <video id="crm-video" class="clip" src="assets/app/crm-cut.mp4" data-start="0" data-media-start="0" muted playsinline></video>
+          </div>
+          <div class="badge crm-badge" id="crm-late">Quem está atrasado, em destaque</div>
+          <div class="badge crm-badge" id="crm-auto">Orçamento criado → card anda sozinho</div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          const { dur, zoom, cutsAt } = window.__hyperframes.getVariables();
+          const tl = gsap.timeline({ paused: true });
+          const B = window.brand;
+          const cuts = String(cutsAt).split(",").map(Number);
+          B.fadeIn(tl, "#crm-logo");
+          B.upIn(tl, "#crm-head", 0.1);
+          B.floatIn(tl, "#crm-screen", 0.1);
+          B.reframe(tl, "#crm-screen", [[60, 120, 520], [40, 60, 620], [40, 0, 1030]], cuts);
+          B.pan(tl, "#crm-screen", [540, 20, 520], cuts[1] + 0.6, 0.8);
+          B.popIn(tl, "#crm-late", cuts[0] + 0.6);
+          tl.to("#crm-late", { opacity: 0, duration: 0.2 }, cuts[1]);
+          B.popIn(tl, "#crm-auto", cuts[1] + 0.9);
+          B.camera(tl, "crm", zoom, dur);
+          window.__timelines["crm"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>
