@@ -5,13 +5,21 @@ Read [README.md](README.md) first for setup and the build commands.
 
 ## Architecture (keep the layers separate)
 
-- `engine.py`: the **brand-agnostic** pipeline. It times the scenes, reads the narration (ElevenLabs take, or Kokoro / edge-tts / `say` per line), times the scenes to a song, and generates the SFX and music bed. Then it writes the root HyperFrames `index.html`, renders, and muxes. Never put brand or story specifics here.
+- `engine.py`: the **brand-agnostic** pipeline. It times the scenes, reads the narration (ElevenLabs take, or Kokoro / edge-tts / `say` per line), times the scenes to a song, and generates the SFX and music bed. Then it writes the root HyperFrames `index.html` or the Remotion props (`reel.json`), renders, and muxes. Never put brand or story specifics here.
+- `remotion/`: the **brand-agnostic** Remotion runtime (`reelRoot`, `useScene`, `useCue`, `useTime`).
+- `themes/legalizaobra-remotion/`: the **brand layer** for Remotion: `Stage` and its camera, the tricks, the drawn app mocks and `reel.css`. `videos/kit/showcase.py` shows all of it.
 - `themes/legalizaobra.{css,js,py}`: the **brand layer**. The CSS holds fonts, palette, stage variants and blocks. `window.brand` holds the motion helpers. The Python file holds the palette constants and `HF_THEME`. The whole Legaliza Obra look lives here.
-- `videos/<team>/<name>.py`: one **story**. It is a `Storyboard` of `scene()`/`flash()` calls handed to `engine.build()`, with its HyperFrames project in `videos/<team>/<name>-scenes/compositions/<scene id>.html`. `marketing/economia-inss` is the reference. `marketing/orcamento-obra` shows animated product scenes and cut footage.
+- `videos/<team>/<name>.py`: one **story**. It is a `Storyboard` of `scene()`/`flash()` calls handed to `engine.build()`. New videos use Remotion scenes in `videos/<team>/<name>-remotion/<scene id>.tsx`. Older ones have a HyperFrames project in `videos/<team>/<name>-scenes/compositions/<scene id>.html`. `marketing/economia-inss` is the reference. `marketing/orcamento-obra` shows animated product scenes and cut footage.
 - `app_clips.py`: copies app recordings from the frontend's recorder into `assets/app/` (git-ignored). A storyboard lists the clips it uses and calls `app_clips.ensure([...])` in `main()`. A recording made outside the recorder (a Claude session, say) goes in with `app_clips.adopt(path, name)`.
 - `build.py`: the dispatcher. `python build.py <team>/<name>` (default `marketing/economia-inss`).
 
-**Scenes:**
+**Remotion scenes** (new videos, README → Remotion scenes):
+- Draw the product as mocks from the theme, not as framed screen recordings. Vary the scene shapes: a headline over a framed clip with a pill badge, scene after scene, reads as generic.
+- Time every hit with `useCue()` on the word it shows, and put its sound on the same time (`PREP=1` prints the word times).
+- Build from the theme's tricks and mocks. A new trick or mock goes into `themes/legalizaobra-remotion/` and the showcase, not into a scene.
+- Meet the bar in README → Remotion scenes: open strong, no dead holds, one hero per beat, readable on a phone.
+
+**HyperFrames scenes:**
 - Each scene is a HyperFrames sub-composition with one paused GSAP timeline.
 - It reads its length from `dur`, its camera push from `zoom`, and the frame size from `width`/`height`. Time beats as fractions of `dur`, so both the narrated cut and the song cut line up.
 - Every scene ends with `window.brand.camera(...)`, which pushes in on the content and keeps the logo still. Never scale the whole slot: that zooms the logo too.

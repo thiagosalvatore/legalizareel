@@ -1,4 +1,4 @@
-"""Legaliza Obra brand theme for HyperFrames scenes: palette constants and theme files."""
+"""Legaliza Obra brand theme for HyperFrames and Remotion scenes: palette constants and theme files."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,3 +15,4 @@ WARNING = "#dc8f1f"
 DANGER = "#b42318"
 
 HF_THEME = {"theme.css": ROOT / "themes" / "legalizaobra.css", "theme.js": ROOT / "themes" / "legalizaobra.js"}
+RM_THEME = {"theme.css": ROOT / "themes" / "legalizaobra.css", "reel.css": ROOT / "themes" / "legalizaobra-remotion" / "reel.css"}

@@ -27,7 +27,9 @@ With `ELEVENLABS_API_KEY` set, the narration is an ElevenLabs voiceover. Without
 
 ## How a video is made
 
-- **Scenes** are [HyperFrames](https://github.com/heygen-com/hyperframes) compositions. Each scene is a small HTML page with a GSAP timeline. You can preview it live in a browser studio, and a linter checks it.
+- **Scenes** are drawn one of two ways:
+  - [Remotion](https://www.remotion.dev) components (new videos). Each scene is a React component, timed in seconds, built from the theme's tricks and drawn app mocks. See [Remotion scenes](#remotion-scenes).
+  - [HyperFrames](https://github.com/heygen-com/hyperframes) compositions (the earlier videos). Each scene is a small HTML page with a GSAP timeline. You can preview it live in a browser studio, and a linter checks it.
 - **App footage** comes from the frontend's Playwright recorder. It runs the real app against the mock backend, so the video shows the real product with showcase data. See [App footage](#app-footage).
 - **Soundtrack**:
   - **ElevenLabs voiceover** (the best one). The whole narration is read as one take.
@@ -46,11 +48,16 @@ The rendered `.mp4` ships as a **Release asset** and is never committed to git (
 ## Layout
 
 ```text
-engine.py                          # brand-agnostic pipeline: timing, TTS/voiceover, song sync, SFX, mix, HyperFrames render + mux
-themes/legalizaobra.py             # palette constants + HF_THEME (the files a scene project links in)
+engine.py                          # brand-agnostic pipeline: timing, TTS/voiceover, song sync, SFX, mix, HyperFrames or Remotion render + mux
+remotion/                          # brand-agnostic Remotion runtime: the reel root, scene timing, word cues, time helpers
+themes/legalizaobra.py             # palette constants + HF_THEME and RM_THEME (the files a scene project loads)
 themes/legalizaobra.css + .js      # the brand layer for scenes: fonts, palette, blocks, GSAP motion helpers
+themes/legalizaobra-remotion/      # the brand layer for Remotion: Stage + camera, tricks, drawn app mocks, reel.css
 videos/<team>/<name>.py            # one video = one storyboard
-videos/<team>/<name>-scenes/       # its HyperFrames project: compositions/<scene id>.html
+videos/<team>/<name>-remotion/     # its Remotion scenes: index.tsx registers one component per scene id
+videos/<team>/<name>-scenes/       # or its HyperFrames project: compositions/<scene id>.html
+videos/kit/showcase.py             # every Remotion trick and mock moving, to check a kit change by eye
+package.json                       # the Remotion toolchain (npm install once)
 app_clips.py                       # copies app recordings from the frontend recorder into assets/app/
 build.py                           # thin dispatcher: `python build.py <team>/<name>`
 kokoro_batch.py                    # Kokoro synthesis in one model load (runs in .tts-venv)
@@ -71,6 +78,7 @@ Needs **ffmpeg/ffprobe**, **Node 22+** (HyperFrames runs through `npx`) and **Go
 
 ```bash
 brew install ffmpeg espeak-ng
+npm install                        # the Remotion toolchain
 
 # optional: Kokoro neural TTS (local, free, offline). torch comes with it, about 1 GB.
 python3.12 -m venv .tts-venv
@@ -177,6 +185,43 @@ npx hyperframes@0.8.85 snapshot --at 12.5,30   # stills for a quick look
 
 Before you write scenes, read `npx hyperframes@0.8.85 docs compositions` and `docs gsap`, and copy an existing scene's file shape (`compositions/obra.html`).
 HyperFrames sends anonymous usage telemetry by default. `npx hyperframes@0.8.85 telemetry disable` turns it off.
+
+## Remotion scenes
+
+A storyboard hands its visuals to Remotion with `build(sb, ..., remotion=<dir>, theme_files=RM_THEME, poster_scene="<id>")`.
+`videos/kit/showcase.py` is the smallest example.
+
+- `<dir>/index.tsx` registers one component per scene id: `registerRoot(reelRoot({ hook: Hook, ... }, Placeholder))`. A scene without a component plays as a placeholder card, so a storyboard runs as an animatic first.
+- A scene draws a `<Stage tone="light|surface|brand|deep">`. The Stage holds the logo still, pushes in slowly by the storyboard's `effect`, and plays the scene's side of its transitions.
+- `scene(..., blend=0.5, transition="push")` brings a scene in over 0.5 s. Transitions: `fade`, `push`, `zoom`, `whip`.
+- Time everything in seconds with `useTime()`. Put each hit on the word it shows: `const at = useCue(); at("paga", 0.6)` is when the voiceover says "paga", and 0.6 of the scene when there is no voiceover. `useEnd()` is when the next scene has fully covered this one.
+- The tricks (`themes/legalizaobra-remotion/`) wrap what they move and take `at` in seconds:
+  - entrances: `Settle`, `SlideIn`, `Pop`, `CardIn`, `WordsIn` (stamp or rise), `Leave`;
+  - hits and moves: `Slam`, `Sticker`, `Punch`, `Shake`, `Hop`, `Fly`, `Focus`, `Camera`, `Ring`, `Rays`;
+  - marks: `Highlight`, `Strike`, `Check`;
+  - text: `TypeIn`, `Count` (with `brl`), `Swap`;
+  - pointer: `Cursor` (glides and clicks, with a ripple) and `Press`;
+  - finale: `Confetti`, `Shine`.
+- The drawn app mocks use the app's own strings and the brand palette: `Card`, `Tag`, `Button`, `ChatBubble`, `GuideCard`, `GuideRow`, `MapCanvas`, `Pin`, `PinCard`, `CrmColumn`, `CrmCard`, `ChatWindow`.
+- A trick or mock that a second video could use goes into the theme and the showcase, not into a scene.
+
+```bash
+PREP=1 python build.py <team>/<name>     # mix the soundtrack, print each scene's word times, no render
+npx remotion studio <printed command>    # play the reel with sound, reload on save
+python build.py <team>/<name>            # type-check, render, mux
+```
+
+The render stops when `tsc` finds an error. Remotion is free for individuals and companies of up to 3 people. Bigger companies need a license.
+
+**The bar.** A viewer watches once, on a phone, often without sound.
+
+- Open strong: the scene has content on stage from its first frame.
+- No dead hold over about 1 s. Landed UI stays still, and the next beat moves.
+- Strong ease-outs and springs, never linear entrances.
+- Each hit lands on its word, with its sound on the same time.
+- One hero per beat. Everything else steps back or leaves.
+- Body text at least 30 px. Anything the narration names stays readable for at least 1 s.
+- Vertical videos keep what matters out of the top 250 px and the bottom 400 px.
 
 ## Voiceover (ElevenLabs)
 
