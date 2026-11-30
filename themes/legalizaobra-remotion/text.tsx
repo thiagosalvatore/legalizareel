@@ -9,11 +9,12 @@ export const WordsIn: React.FC<{
   variant?: "stamp" | "rise";
   stagger?: number;
   className?: string;
-}> = ({ words, at, variant = "stamp", stagger = 0.12, className }) => {
+  style?: React.CSSProperties;
+}> = ({ words, at, variant = "stamp", stagger = 0.12, className, style }) => {
   const t = useTime();
   const times = Array.isArray(at) ? at : words.map((_, i) => at + i * stagger);
   return (
-    <div className={className}>
+    <div className={className} style={style}>
       {words.map((word, i) => {
         const { text, className: wordClass } = typeof word === "string" ? { text: word, className: "" } : word;
         const start = times[i] ?? times[times.length - 1];

@@ -11,7 +11,7 @@ Videos so far:
 - [`marketing/economia-inss`](videos/marketing/economia-inss.py), a 53 s reel. It shows the INSS savings, then the eSocial work that piles up and gets rejected, then the app doing it in one click, with real app footage. For a new video, copy it.
 - [`marketing/orcamento-obra`](videos/marketing/orcamento-obra.py), a 64 s reel. One client goes from the simulação to an orçamento, a link, a contract and an obra, and nobody types her data twice. It mixes animated scenes with cut app footage.
 - [`marketing/assistente`](videos/marketing/assistente.py), a 61 s wide (1920×1080) product intro. It sells the Legaliza Obra plugin for Claude, shows how to add and connect it, and plays a real Claude session that runs a simulação.
-- [`marketing/novidades`](videos/marketing/novidades.py), a 52 s reel that announces four features. The app sees when a guia DARF is paid, the mapa de obras finds new obras, a click puts one in the CRM, and the plugin works in Claude and Codex.
+- [`marketing/novidades`](videos/marketing/novidades.py), a 51 s Remotion reel that announces four features: the app confirms the client paid the guia DARF, the mapa de obras finds new obras, the CRM moves each client to fechamento, and the plugin works in Claude and Codex. It draws the app instead of filming it. Its [storyboard doc](videos/marketing/novidades-storyboard.md) has the shots, the motion language and the facts.
 
 ## Quick start
 
@@ -105,7 +105,7 @@ You can use other ports so you don't clash with another checkout:
 - Run the mock with `MOCK_PORT=8100` and the app with `NEXT_PUBLIC_API_URL=http://localhost:8100 pnpm dev --port 3200`.
 - Then record with `BASE_URL=http://localhost:3200 MOCK_URL=http://localhost:8100 npm run record`.
 
-A storyboard lists the clips it needs, and its `main()` calls `app_clips.ensure(...)`. That copies each clip into `assets/app/`, scaled to 1080 wide with frequent keyframes so HyperFrames can seek it. `ensure(..., width=1620)` keeps more pixels, for a scene that zooms far into a clip. It also refreshes a copy whose recording is newer. `OBRA_FRONTEND` overrides where the frontend checkout is. `python app_clips.py` syncs every recorded clip.
+A storyboard lists the clips it needs, and its `main()` calls `app_clips.ensure(...)`. That copies each clip into `assets/app/`, scaled to 1080 wide with frequent keyframes so HyperFrames can seek it. It also refreshes a copy whose recording is newer. `OBRA_FRONTEND` overrides where the frontend checkout is. `python app_clips.py` syncs every recorded clip.
 
 In a scene, a clip goes in a `.screen` frame:
 
@@ -119,9 +119,6 @@ In a scene, a clip goes in a `.screen` frame:
 - To pan or zoom, animate the `<video>` with `x`, `y` and `scale`. Its transform origin is its top-left corner.
 - `scale: 1.06, x: -70` hides the app's sidebar rail.
 - `scale: 1.8, x: -394, y: -925` centres a dialog in the middle of the app.
-- Or name the part of the clip to show, and let the theme work out the transform. A region is `[left, top, width]`, in pixels of the clip scaled to 1080 wide (pass `clipWidth` 1920 for a landscape clip):
-  - `brand.reframe(tl, "#x-screen", [region, ...], cutsAt)` shows the first region from the start and each next region from its cut.
-  - `brand.pan(tl, "#x-screen", region, at, duration)` moves to a region smoothly.
 
 A recording made outside the recorder, such as a screen capture of Claude, goes in with `app_clips.adopt(<path>, "<name>")`. It writes `assets/app/<name>.mp4` at the recording's own size, and refreshes it when the recording is newer. Keep the recording outside the repo. `marketing/assistente` reads its Claude session from `CLAUDE_RECORDING`, which defaults to `~/Documents/LegalizaObra Videos/claude_video.mp4`. Export the capture at full size: the wide frame zooms in on it.
 
@@ -189,7 +186,7 @@ HyperFrames sends anonymous usage telemetry by default. `npx hyperframes@0.8.85 
 ## Remotion scenes
 
 A storyboard hands its visuals to Remotion with `build(sb, ..., remotion=<dir>, theme_files=RM_THEME, poster_scene="<id>")`.
-`videos/kit/showcase.py` is the smallest example.
+`videos/kit/showcase.py` is the smallest example, and `marketing/novidades` the reference reel.
 
 - `<dir>/index.tsx` registers one component per scene id: `registerRoot(reelRoot({ hook: Hook, ... }, Placeholder))`. A scene without a component plays as a placeholder card, so a storyboard runs as an animatic first.
 - A scene draws a `<Stage tone="light|surface|brand|deep">`. The Stage holds the logo still, pushes in slowly by the storyboard's `effect`, and plays the scene's side of its transitions.

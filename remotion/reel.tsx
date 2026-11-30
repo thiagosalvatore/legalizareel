@@ -17,6 +17,7 @@ export type SceneTiming = {
   tout: Transition | "";
   toutLen: number;
   words: [string, number][];
+  vars: Record<string, unknown>;
 };
 export type FlashTiming = { kind: "flash"; start: number; dur: number; under: number; color: string };
 export type ReelProps = {
