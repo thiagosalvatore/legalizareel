@@ -298,3 +298,16 @@ export const RunPanel: React.FC<Box & { title: React.ReactNode; progress: number
     {children && <div className="rm-run-note">{children}</div>}
   </div>
 );
+
+export const NavList: React.FC<Box & { items: string[]; active?: number; activeAt?: number }> = ({ items, active, activeAt = -Infinity, className, style }) => {
+  const t = useTime();
+  return (
+    <div className={`rm-nav ${className ?? ""}`} style={style}>
+      {items.map((item, i) => (
+        <span key={item} className={`rm-nav-item ${i === active && t >= activeAt ? "active" : ""}`}>
+          {item}
+        </span>
+      ))}
+    </div>
+  );
+};

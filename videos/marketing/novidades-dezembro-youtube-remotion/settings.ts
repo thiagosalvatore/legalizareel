@@ -1,0 +1,10 @@
+export const SETTINGS_TABS = ["Perfil", "Contratos", "Simulador", "Aparência", "Certificado digital", "Membros", "Assistentes de IA"];
+export const SIMULADOR_TAB = 2;
+export const APARENCIA_TAB = 3;
+export const NAV_BOX = { left: 140, top: 280, width: 380 };
+export const PANEL_LEFT = 580;
+export const PANEL_WIDTH = 1200;
+const NAV_PADDING = 26;
+const NAV_ITEM_STEP = 83;
+const NAV_ITEM_HALF = 37;
+export const navItemCenter = (index: number) => ({ x: NAV_BOX.left + 160, y: NAV_BOX.top + NAV_PADDING + index * NAV_ITEM_STEP + NAV_ITEM_HALF });

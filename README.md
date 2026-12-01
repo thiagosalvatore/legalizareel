@@ -14,6 +14,7 @@ Videos so far:
 - [`marketing/novidades`](videos/marketing/novidades.py), a 51 s Remotion reel that announces four features: the app confirms the client paid the guia DARF, the mapa de obras finds new obras, the CRM moves each client to fechamento, and the plugin works in Claude and Codex. It draws the app instead of filming it. Its [storyboard doc](videos/marketing/novidades-storyboard.md) has the shots, the motion language and the facts.
 - [`marketing/novidades-youtube`](videos/marketing/novidades-youtube.py), the 2 min wide (1920×1080) cut of the same announcement for YouTube. Each feature gets one more beat: where you find it and what you do next. [Storyboard doc](videos/marketing/novidades-youtube-storyboard.md).
 - [`marketing/novidades-dezembro`](videos/marketing/novidades-dezembro.py), a 50 s Remotion reel with the next round of features: decadência takes the months older than 5 years out of the INSS, each professional gets a simulador with their own name, link and colours that sends leads to the CRM, the guias of an obra (or of every obra in a month) are generated in one click, and the home shows what needs you. [Storyboard doc](videos/marketing/novidades-dezembro-storyboard.md).
+- [`marketing/novidades-dezembro-youtube`](videos/marketing/novidades-dezembro-youtube.py), the 2:18 wide (1920×1080) cut of the same announcement for YouTube. Each feature gets one more beat: where you turn it on and what you do next. [Storyboard doc](videos/marketing/novidades-dezembro-youtube-storyboard.md).
 
 ## Quick start
 
@@ -201,7 +202,7 @@ A storyboard hands its visuals to Remotion with `build(sb, ..., remotion=<dir>, 
   - text: `TypeIn`, `Count` (with `brl`), `Swap`;
   - pointer: `Cursor` (glides and clicks, with a ripple) and `Press`;
   - finale: `Confetti`, `Shine`.
-- The drawn app mocks use the app's own strings and the brand palette: `Card`, `Tag`, `Button`, `ChatBubble`, `GuideCard`, `GuideRow`, `MapCanvas`, `Pin`, `PinCard`, `CrmColumn`, `CrmCard`, `ChatWindow`, `AttentionRow`, `FilterChip`, `ObraRow`, `StepCard`, `Checkbox`, `MonthChip`, `Field`, `ColorField`, `RunPanel`, and `PublicPage` (a professional's public simulador; its `color` sets the company colour).
+- The drawn app mocks use the app's own strings and the brand palette: `Card`, `Tag`, `Button`, `ChatBubble`, `GuideCard`, `GuideRow`, `MapCanvas`, `Pin`, `PinCard`, `CrmColumn`, `CrmCard`, `ChatWindow`, `AttentionRow`, `FilterChip`, `ObraRow`, `StepCard`, `Checkbox`, `MonthChip`, `Field`, `ColorField`, `RunPanel`, `NavList` (the Configurações menu), and `PublicPage` (a professional's public simulador; its `color` sets the company colour).
 - A trick or mock that a second video could use goes into the theme and the showcase, not into a scene.
 
 ```bash
