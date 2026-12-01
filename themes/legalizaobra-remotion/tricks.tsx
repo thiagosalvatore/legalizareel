@@ -84,8 +84,12 @@ export const CardIn: React.FC<Wrap & { at: number; from?: Side; distance?: numbe
   );
 };
 
-export const Leave: React.FC<Wrap & { at: number; variant?: "fade" | "fly" | "aside" }> = ({ at, variant = "fade", ...rest }) => {
+export const Leave: React.FC<Wrap & { at: number; variant?: "fade" | "fly" | "aside" | "drop" }> = ({ at, variant = "fade", ...rest }) => {
   const t = useTime();
+  if (variant === "drop") {
+    const p = ramp(t, at, at + 0.6, ease.in);
+    return <Moved {...rest} opacity={1 - ramp(t, at + 0.35, at + 0.6, ease.linear)} transform={`translateY(${p * 520}px) rotate(${p * -18}deg)`} />;
+  }
   if (variant === "fly") {
     const p = ramp(t, at, at + 0.5, ease.in);
     return <Moved {...rest} opacity={1 - ramp(t, at + 0.3, at + 0.5, ease.linear)} transform={`translate(${p * 700}px, ${p * -220}px) rotate(${p * 14}deg)`} />;

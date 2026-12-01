@@ -1,7 +1,7 @@
 import React from "react";
 import { useVideoConfig } from "remotion";
 import {
-  AttentionRow, FilterChip, ObraRow, StepCard,
+  AttentionRow, FilterChip, ObraRow, StepCard, Checkbox, ColorField, Field, Leave, MonthChip, PublicPage, RunPanel,
   Button, CardIn, ChatBubble, ChatWindow, Check, Confetti, Count, CrmCard, CrmColumn, Cursor, GuideRow, Highlight, Hop,
   MapCanvas, Pin, PinCard, Pop, Press, Punch, Rays, Ring, Settle, Shake, Slam, SlideIn, Stage, Sticker, Strike, Swap,
   Tag, TypeIn, WordsIn, brl,
@@ -91,6 +91,26 @@ export const Pages: React.FC = () => (
       <Pop at={1.6}>
         <StepCard n={1}>Configurações</StepCard>
       </Pop>
+    </div>
+  </Stage>
+);
+
+export const Forms: React.FC = () => (
+  <Stage tone="surface">
+    <div style={{ ...column, gap: 30 }}>
+      <div style={{ display: "flex", gap: 18 }}>
+        {["Jun/20", "Jul/20", "Dez/20"].map((month, i) => (
+          <Leave key={month} at={i < 2 ? 1.2 + i * 0.1 : Infinity} variant="drop">
+            <MonthChip className={i < 2 ? "decayed" : ""}>{month}</MonthChip>
+          </Leave>
+        ))}
+      </div>
+      <Checkbox label="Aplicar decadência" checkedAt={0.8}>Os meses até Novembro 2020 saem do cálculo.</Checkbox>
+      <RunPanel title="Gerando as guias: 1 de 2 · enviando Setembro 2026" progress={0.5}>Você pode sair desta página enquanto isso.</RunPanel>
+      <PublicPage color="#c2410c" company="Construtora Horizonte" url="legalizaobra.com/cliente/simulador/construtora-horizonte">
+        <Field label="Nome" style={{ alignSelf: "stretch" }}><TypeIn text="Rafael Oliveira" at={1.5} caret={false} /></Field>
+        <ColorField label="Cor principal" color="#c2410c" hex="C2410C" style={{ alignSelf: "stretch" }} />
+      </PublicPage>
     </div>
   </Stage>
 );

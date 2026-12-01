@@ -13,6 +13,7 @@ Videos so far:
 - [`marketing/assistente`](videos/marketing/assistente.py), a 61 s wide (1920×1080) product intro. It sells the Legaliza Obra plugin for Claude, shows how to add and connect it, and plays a real Claude session that runs a simulação.
 - [`marketing/novidades`](videos/marketing/novidades.py), a 51 s Remotion reel that announces four features: the app confirms the client paid the guia DARF, the mapa de obras finds new obras, the CRM moves each client to fechamento, and the plugin works in Claude and Codex. It draws the app instead of filming it. Its [storyboard doc](videos/marketing/novidades-storyboard.md) has the shots, the motion language and the facts.
 - [`marketing/novidades-youtube`](videos/marketing/novidades-youtube.py), the 2 min wide (1920×1080) cut of the same announcement for YouTube. Each feature gets one more beat: where you find it and what you do next. [Storyboard doc](videos/marketing/novidades-youtube-storyboard.md).
+- [`marketing/novidades-dezembro`](videos/marketing/novidades-dezembro.py), a 50 s Remotion reel with the next round of features: decadência takes the months older than 5 years out of the INSS, each professional gets a simulador with their own name, link and colours that sends leads to the CRM, the guias of an obra (or of every obra in a month) are generated in one click, and the home shows what needs you. [Storyboard doc](videos/marketing/novidades-dezembro-storyboard.md).
 
 ## Quick start
 
@@ -194,13 +195,13 @@ A storyboard hands its visuals to Remotion with `build(sb, ..., remotion=<dir>, 
 - `scene(..., blend=0.5, transition="push")` brings a scene in over 0.5 s. Transitions: `fade`, `push`, `zoom`, `whip`.
 - Time everything in seconds with `useTime()`. Put each hit on the word it shows: `const at = useCue(); at("paga", 0.6)` is when the voiceover says "paga", and 0.6 of the scene when there is no voiceover. `useEnd()` is when the next scene has fully covered this one.
 - The tricks (`themes/legalizaobra-remotion/`) wrap what they move and take `at` in seconds:
-  - entrances: `Settle`, `SlideIn`, `Pop`, `CardIn`, `WordsIn` (stamp or rise), `Leave`;
+  - entrances: `Settle`, `SlideIn`, `Pop`, `CardIn`, `WordsIn` (stamp or rise), `Leave` (fade, fly, aside or drop);
   - hits and moves: `Slam`, `Sticker`, `Punch`, `Shake`, `Hop`, `Fly`, `Focus`, `Camera`, `Ring`, `Rays`;
   - marks: `Highlight`, `Strike`, `Check`;
   - text: `TypeIn`, `Count` (with `brl`), `Swap`;
   - pointer: `Cursor` (glides and clicks, with a ripple) and `Press`;
   - finale: `Confetti`, `Shine`.
-- The drawn app mocks use the app's own strings and the brand palette: `Card`, `Tag`, `Button`, `ChatBubble`, `GuideCard`, `GuideRow`, `MapCanvas`, `Pin`, `PinCard`, `CrmColumn`, `CrmCard`, `ChatWindow`.
+- The drawn app mocks use the app's own strings and the brand palette: `Card`, `Tag`, `Button`, `ChatBubble`, `GuideCard`, `GuideRow`, `MapCanvas`, `Pin`, `PinCard`, `CrmColumn`, `CrmCard`, `ChatWindow`, `AttentionRow`, `FilterChip`, `ObraRow`, `StepCard`, `Checkbox`, `MonthChip`, `Field`, `ColorField`, `RunPanel`, and `PublicPage` (a professional's public simulador; its `color` sets the company colour).
 - A trick or mock that a second video could use goes into the theme and the showcase, not into a scene.
 
 ```bash
