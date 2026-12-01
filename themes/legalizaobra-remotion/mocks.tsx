@@ -1,4 +1,5 @@
 import React from "react";
+import { ease, ramp, useTime } from "../../remotion/time";
 
 type Box = { className?: string; style?: React.CSSProperties; children?: React.ReactNode };
 
@@ -36,7 +37,7 @@ export const GuideCard: React.FC<Box & { month: string; value: string }> = ({ mo
   </Card>
 );
 
-export const GuideRow: React.FC<Box & { month: string; value: string; status?: React.ReactNode; action?: React.ReactNode; tone?: "warning" }> = ({
+export const GuideRow: React.FC<Box & { month: React.ReactNode; value: React.ReactNode; status?: React.ReactNode; action?: React.ReactNode; tone?: "warning" }> = ({
   month,
   value,
   status,
@@ -212,5 +213,88 @@ export const StepCard: React.FC<Box & { n: number }> = ({ n, className, style, c
   <div className={`rm-step ${className ?? ""}`} style={style}>
     <span className="rm-step-num">{n}</span>
     <span>{children}</span>
+  </div>
+);
+
+export const Checkbox: React.FC<Box & { label: React.ReactNode; checkedAt?: number }> = ({ label, checkedAt = Infinity, className, style, children }) => {
+  const t = useTime();
+  const pop = ramp(t, checkedAt, checkedAt + 0.25, ease.backOut(2.4));
+  const draw = ramp(t, checkedAt + 0.05, checkedAt + 0.3, ease.out);
+  return (
+    <div className={`rm-checkbox ${className ?? ""}`} style={style}>
+      <span className="rm-checkbox-box">
+        <span className="rm-checkbox-fill" style={{ transform: `scale(${pop})` }} />
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+        </svg>
+      </span>
+      <div className="rm-checkbox-text">
+        <div className="rm-checkbox-label">{label}</div>
+        {children && <div className="rm-checkbox-hint">{children}</div>}
+      </div>
+    </div>
+  );
+};
+
+export const MonthChip: React.FC<Box> = ({ className, style, children }) => (
+  <span className={`rm-month ${className ?? ""}`} style={style}>
+    {children}
+  </span>
+);
+
+export const Field: React.FC<Box & { label: string }> = ({ label, className, style, children }) => (
+  <div className={`rm-field ${className ?? ""}`} style={style}>
+    <span className="rm-field-label">{label}</span>
+    <span className="rm-field-input">{children}</span>
+  </div>
+);
+
+export const PublicPage: React.FC<Box & { company: React.ReactNode; color: string; url?: React.ReactNode; title?: string }> = ({
+  company,
+  color,
+  url,
+  title = "Simule o INSS da sua obra",
+  className,
+  style,
+  children,
+}) => (
+  <div className={`rm-public ${url ? "framed" : ""} ${className ?? ""}`} style={{ ["--brand" as string]: color, ...style }}>
+    {url && (
+      <div className="rm-window-bar">
+        <i />
+        <i />
+        <i />
+        <span className="rm-public-url">{url}</span>
+      </div>
+    )}
+    <div className="rm-public-body">
+      <div className="rm-public-company">
+        <span className="rm-public-mark" />
+        {company}
+      </div>
+      <div className="rm-public-title">{title}</div>
+      {children}
+      <div className="rm-public-foot">Feito com LegalizaObra · Política de Privacidade</div>
+    </div>
+  </div>
+);
+
+export const ColorField: React.FC<Box & { label: string; color: string; hex: React.ReactNode }> = ({ label, color, hex, className, style }) => (
+  <div className={`rm-color ${className ?? ""}`} style={style}>
+    <span className="rm-field-label">{label}</span>
+    <span className="rm-color-row">
+      <span className="rm-color-swatch" style={{ background: color }} />
+      <span className="rm-field-input">{hex}</span>
+    </span>
+  </div>
+);
+
+export const RunPanel: React.FC<Box & { title: React.ReactNode; progress: number }> = ({ title, progress, className, style, children }) => (
+  <div className={`rm-run ${className ?? ""}`} style={style}>
+    <div className="rm-run-title">{title}</div>
+    <div className="rm-run-bar">
+      <span style={{ transform: `scaleX(${progress})` }} />
+    </div>
+    {children && <div className="rm-run-note">{children}</div>}
   </div>
 );
