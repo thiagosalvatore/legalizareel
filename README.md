@@ -12,6 +12,7 @@ Videos so far:
 - [`marketing/orcamento-obra`](videos/marketing/orcamento-obra.py), a 64 s reel. One client goes from the simulação to an orçamento, a link, a contract and an obra, and nobody types her data twice. It mixes animated scenes with cut app footage.
 - [`marketing/assistente`](videos/marketing/assistente.py), a 61 s wide (1920×1080) product intro. It sells the Legaliza Obra plugin for Claude, shows how to add and connect it, and plays a real Claude session that runs a simulação.
 - [`marketing/novidades`](videos/marketing/novidades.py), a 51 s Remotion reel that announces four features: the app confirms the client paid the guia DARF, the mapa de obras finds new obras, the CRM moves each client to fechamento, and the plugin works in Claude and Codex. It draws the app instead of filming it. Its [storyboard doc](videos/marketing/novidades-storyboard.md) has the shots, the motion language and the facts.
+- [`marketing/novidades-youtube`](videos/marketing/novidades-youtube.py), the 2 min wide (1920×1080) cut of the same announcement for YouTube. Each feature gets one more beat: where you find it and what you do next. [Storyboard doc](videos/marketing/novidades-youtube-storyboard.md).
 
 ## Quick start
 

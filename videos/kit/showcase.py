@@ -15,6 +15,7 @@ sb = Storyboard()
 sb.scene(id="enter", narration="", min_dur=4.0)
 sb.scene(id="hits", narration="", min_dur=5.0, blend=0.6, transition="push")
 sb.scene(id="mocks", narration="", min_dur=6.0, blend=0.4, transition="whip", effect="slowpunch")
+sb.scene(id="pages", narration="", min_dur=4.0, blend=0.5, transition="zoom")
 
 
 def main():

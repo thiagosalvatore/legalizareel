@@ -1,6 +1,7 @@
 import React from "react";
 import { useVideoConfig } from "remotion";
 import {
+  AttentionRow, FilterChip, ObraRow, StepCard,
   Button, CardIn, ChatBubble, ChatWindow, Check, Confetti, Count, CrmCard, CrmColumn, Cursor, GuideRow, Highlight, Hop,
   MapCanvas, Pin, PinCard, Pop, Press, Punch, Rays, Ring, Settle, Shake, Slam, SlideIn, Stage, Sticker, Strike, Swap,
   Tag, TypeIn, WordsIn, brl,
@@ -73,3 +74,23 @@ export const Mocks: React.FC = () => {
     </Stage>
   );
 };
+
+export const Pages: React.FC = () => (
+  <Stage tone="surface">
+    <div style={column}>
+      <SlideIn at={0.2}>
+        <AttentionRow obra="Residência Andrade" detail="Carlos Andrade · guia de junho sem pagamento" action={<Button>Abrir</Button>} />
+      </SlideIn>
+      <SlideIn at={0.5} style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <FilterChip><Swap at={[1.2]} values={["Estado", "São Paulo"]} /></FilterChip>
+        <FilterChip>Últimos 90 dias</FilterChip>
+      </SlideIn>
+      <SlideIn at={0.8}>
+        <ObraRow address="Rua das Palmeiras, 120" place="Cambuí · Campinas" owner="Mariana Costa Lima" area="186,4 m²" date="18/09/2026" />
+      </SlideIn>
+      <Pop at={1.6}>
+        <StepCard n={1}>Configurações</StepCard>
+      </Pop>
+    </div>
+  </Stage>
+);

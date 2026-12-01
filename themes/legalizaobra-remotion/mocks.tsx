@@ -95,7 +95,7 @@ export const Pin: React.FC<{ at: Point; big?: boolean; style?: React.CSSProperti
     <span className="rm-pin" style={{ left: at.x, top: at.y, ...style }} />
   );
 
-export const PinCard: React.FC<Box & { address: string; place: string; owner: string; area: string }> = ({
+export const PinCard: React.FC<Box & { address: React.ReactNode; place: string; owner: string; area: React.ReactNode }> = ({
   address,
   place,
   owner,
@@ -158,4 +158,59 @@ export const ChatWindow: React.FC<Box & { title: string }> = ({ title, className
     </div>
     <div className="rm-window-body">{children}</div>
   </Card>
+);
+
+export const AttentionRow: React.FC<Box & { obra: string; detail: React.ReactNode; action?: React.ReactNode }> = ({
+  obra,
+  detail,
+  action,
+  className,
+  style,
+}) => (
+  <div className={`rm-attention ${className ?? ""}`} style={style}>
+    <span className="rm-attention-mark">!</span>
+    <div className="rm-attention-text">
+      <div className="rm-attention-obra">{obra}</div>
+      <div className="rm-attention-detail">{detail}</div>
+    </div>
+    {action}
+  </div>
+);
+
+export const FilterChip: React.FC<Box> = ({ className, style, children }) => (
+  <span className={`rm-filter ${className ?? ""}`} style={style}>
+    {children}
+    <svg viewBox="0 0 24 24" width={26} height={26}>
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  </span>
+);
+
+export const ObraRow: React.FC<Box & { address: string; place: string; owner: string; area: string; date: string; action?: React.ReactNode }> = ({
+  address,
+  place,
+  owner,
+  area,
+  date,
+  action,
+  className,
+  style,
+}) => (
+  <div className={`rm-obra-row ${className ?? ""}`} style={style}>
+    <div>
+      <div className="rm-obra-row-address">{address}</div>
+      <div className="rm-obra-row-place">{place}</div>
+    </div>
+    <span className="rm-obra-row-owner">{owner}</span>
+    <span className="rm-obra-row-area">{area}</span>
+    <span className="rm-obra-row-date">{date}</span>
+    {action}
+  </div>
+);
+
+export const StepCard: React.FC<Box & { n: number }> = ({ n, className, style, children }) => (
+  <div className={`rm-step ${className ?? ""}`} style={style}>
+    <span className="rm-step-num">{n}</span>
+    <span>{children}</span>
+  </div>
 );
