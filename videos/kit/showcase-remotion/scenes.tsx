@@ -1,7 +1,7 @@
 import React from "react";
 import { useVideoConfig } from "remotion";
 import {
-  AttentionRow, FilterChip, ObraRow, StepCard, Checkbox, ColorField, Field, Leave, MonthChip, PublicPage, RunPanel,
+  AttentionRow, FilterChip, ObraRow, StepCard, Checkbox, ColorField, Field, Leave, MonthChip, NavList, PublicPage, RunPanel,
   Button, CardIn, ChatBubble, ChatWindow, Check, Confetti, Count, CrmCard, CrmColumn, Cursor, GuideRow, Highlight, Hop,
   MapCanvas, Pin, PinCard, Pop, Press, Punch, Rays, Ring, Settle, Shake, Slam, SlideIn, Stage, Sticker, Strike, Swap,
   Tag, TypeIn, WordsIn, brl,
@@ -106,6 +106,7 @@ export const Forms: React.FC = () => (
         ))}
       </div>
       <Checkbox label="Aplicar decadência" checkedAt={0.8}>Os meses até Novembro 2020 saem do cálculo.</Checkbox>
+      <NavList items={["Perfil", "Simulador", "Aparência"]} active={2} activeAt={1.0} />
       <RunPanel title="Gerando as guias: 1 de 2 · enviando Setembro 2026" progress={0.5}>Você pode sair desta página enquanto isso.</RunPanel>
       <PublicPage color="#c2410c" company="Construtora Horizonte" url="legalizaobra.com/cliente/simulador/construtora-horizonte">
         <Field label="Nome" style={{ alignSelf: "stretch" }}><TypeIn text="Rafael Oliveira" at={1.5} caret={false} /></Field>

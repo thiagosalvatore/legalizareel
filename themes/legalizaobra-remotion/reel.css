@@ -221,3 +221,12 @@
 .rm-site .rm-window-body { gap: 0; padding: 0; }
 .rm-site-nav { display: flex; align-items: baseline; justify-content: space-between; padding: 26px 40px; border-bottom: 3px solid var(--surface); font-family: var(--body); font-size: 34px; color: var(--ink); }
 .rm-site-nav span { font-size: 26px; color: #636363; }
+.rm-nav { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 28px; background: var(--white); border: 4px solid var(--teal-deep); font-family: var(--body); }
+.rm-nav-item { padding: 18px 24px; border-radius: 16px; font-size: 32px; font-weight: 600; color: #636363; }
+.rm-nav-item.active { background: var(--mint-2); color: var(--teal); font-weight: 800; }
+.rm-code { margin: 0; padding: 24px 28px; border-radius: 18px; background: var(--surface); font-family: ui-monospace, Menlo, monospace; font-size: 24px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: break-all; }
+.rm-public.compact .rm-public-body { gap: 20px; padding: 30px 32px 22px; }
+.rm-public.compact .rm-public-title { font-size: 46px; }
+.rm-public.compact .rm-public-company { font-size: 28px; }
+.rm-public.compact .rm-checkbox { padding: 16px 18px; gap: 16px; }
+.rm-public.compact .rm-checkbox-label { font-size: 24px; font-weight: 600; }
