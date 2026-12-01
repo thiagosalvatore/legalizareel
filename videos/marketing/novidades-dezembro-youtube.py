@@ -114,7 +114,7 @@ scene(
 
 def main():
     voiceover = VOICEOVER if os.environ.get("ELEVENLABS_API_KEY") else None
-    build(sb, name="novidades-dezembro-youtube", remotion=SCENES, theme_files=RM_THEME, poster_scene="resumo",
+    build(sb, name="novidades-dezembro-youtube", remotion=SCENES, theme_files=RM_THEME, poster_scene="simulador-cores",
           voiceover=voiceover, size=WIDE)
 
 

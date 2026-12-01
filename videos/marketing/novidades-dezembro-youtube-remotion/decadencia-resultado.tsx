@@ -63,7 +63,7 @@ export const DecadenciaResultado: React.FC = () => {
               </Slam>
             </div>
             <p className="rm-sheet-text">
-              <b>Decadência:</b> <Highlight at={seis}>{DECAYED_NOTE}</Highlight>.
+              <b>Decadência:</b> <Highlight at={seis}>{DECAYED_NOTE}</Highlight>
             </p>
             <Tag tone="mint">Parâmetros usados · Decadência: Aplicada</Tag>
           </Card>
